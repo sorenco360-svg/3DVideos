@@ -23,11 +23,13 @@ export const photoToScreen = (v: PhotoView, p: [number, number], W: number, H: n
   return {x: left + p[0] * s, y: top + p[1] * s, scale: s};
 };
 
-export const RealPhoto: React.FC<{src: string; view: PhotoView; filter?: string}> = ({src, view, filter}) => {
-  const {width, height} = useVideoConfig();
+export const RealPhoto: React.FC<{src: string; view: PhotoView; filter?: string; box?: {w: number; h: number}}> = ({src, view, filter, box}) => {
+  const cfg = useVideoConfig();
+  const width = box?.w ?? cfg.width;
+  const height = box?.h ?? cfg.height;
   const {s, left, top} = layout(view, width, height);
   return (
-    <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+    <AbsoluteFill style={{overflow: 'hidden', background: '#000', ...(box ? {width: box.w, height: box.h} : {})}}>
       <Img
         src={staticFile(src)}
         style={{position: 'absolute', left, top, width: view.iw * s, height: view.ih * s, filter}}

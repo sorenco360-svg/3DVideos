@@ -3,9 +3,19 @@ import {StomataEpisode} from './episodes/stomata/Episode';
 import stomata from './episodes/stomata/timeline.json';
 import {StomataShort} from './episodes/stomata-short/Episode';
 import stomataShort from './episodes/stomata-short/timeline.json';
+import {EyeColorShort} from './episodes/eyecolor/Episode';
+import eyeColor from './episodes/eyecolor/timeline.json';
 
 export const Root: React.FC = () => (
   <>
+  <Composition
+    id="Ep02-EyeColor-Short"
+    component={EyeColorShort}
+    durationInFrames={eyeColor.totalFrames}
+    fps={eyeColor.fps}
+    width={1080}
+    height={1920}
+  />
   <Composition
     id="Ep01-Stomata-Short"
     component={StomataShort}

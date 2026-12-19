@@ -143,6 +143,7 @@ export const Callout: React.FC<{
           color: theme.text,
           textAlign: right ? 'left' : 'right',
           textShadow: '0 2px 10px rgba(0,0,0,0.95), 0 0 3px rgba(0,0,0,0.9)',
+          whiteSpace: 'nowrap',
         }}
       >
         <div style={{fontSize: 40, fontWeight: 800, color, letterSpacing: 1}}>{text}</div>

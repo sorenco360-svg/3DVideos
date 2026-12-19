@@ -1,0 +1,62 @@
+{
+  "fps": 30,
+  "totalFrames": 1625,
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "duration": 154,
+      "voiceStart": 3,
+      "voiceFrames": 139,
+      "text": "These eyes look blue. But there isn't a single drop of blue pigment in them."
+    },
+    {
+      "id": "s2",
+      "start": 154,
+      "duration": 250,
+      "voiceStart": 9,
+      "voiceFrames": 226,
+      "text": "Brown, green or blue, every iris is built the same way. What changes is how much melanin, a dark pigment, it holds."
+    },
+    {
+      "id": "s3",
+      "start": 404,
+      "duration": 268,
+      "voiceStart": 9,
+      "voiceFrames": 244,
+      "text": "At the back of the iris, a layer packed with melanin is dark in almost everyone. The colour is decided in the front layer, the stroma."
+    },
+    {
+      "id": "s4",
+      "start": 672,
+      "duration": 188,
+      "voiceStart": 9,
+      "voiceFrames": 164,
+      "text": "In brown eyes, the stroma is full of melanin. It soaks up most of the light, so the iris looks brown."
+    },
+    {
+      "id": "s5",
+      "start": 860,
+      "duration": 319,
+      "voiceStart": 9,
+      "voiceFrames": 295,
+      "text": "In blue eyes, there's very little. Light scatters off tiny fibres, and blue bounces back out. It's the same physics that makes the sky blue."
+    },
+    {
+      "id": "s6",
+      "start": 1179,
+      "duration": 272,
+      "voiceStart": 9,
+      "voiceFrames": 248,
+      "text": "A little melanin plus that scattering looks green. How much melanin you make is set by your genes, led by OCA2 and HERC2."
+    },
+    {
+      "id": "s7",
+      "start": 1451,
+      "duration": 174,
+      "voiceStart": 9,
+      "voiceFrames": 111,
+      "text": "So blue eyes aren't coloured by pigment at all. They're coloured by light."
+    }
+  ]
+}
