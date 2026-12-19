@@ -1,0 +1,62 @@
+{
+  "fps": 30,
+  "totalFrames": 1378,
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "duration": 157,
+      "voiceStart": 3,
+      "voiceFrames": 142,
+      "text": "This leaf has thousands of tiny mouths. And right now, they're breathing."
+    },
+    {
+      "id": "s2",
+      "start": 157,
+      "duration": 267,
+      "voiceStart": 9,
+      "voiceFrames": 243,
+      "text": "Zoom in on a leaf, and there they are: pores called stomata, from the Greek word for mouth. Hundreds can fit in one square millimetre."
+    },
+    {
+      "id": "s3",
+      "start": 424,
+      "duration": 181,
+      "voiceStart": 9,
+      "voiceFrames": 157,
+      "text": "Each one is framed by two bean-shaped guard cells that open and shut the door."
+    },
+    {
+      "id": "s4",
+      "start": 605,
+      "duration": 214,
+      "voiceStart": 9,
+      "voiceFrames": 190,
+      "text": "In sunlight, they pump in potassium. Water rushes in after it, the cells swell, and the pore opens."
+    },
+    {
+      "id": "s5",
+      "start": 819,
+      "duration": 176,
+      "voiceStart": 9,
+      "voiceFrames": 152,
+      "text": "Carbon dioxide flows in for photosynthesis. Oxygen and water vapour flow out."
+    },
+    {
+      "id": "s6",
+      "start": 995,
+      "duration": 210,
+      "voiceStart": 9,
+      "voiceFrames": 186,
+      "text": "At night or in a drought, a hormone called abscisic acid drains the cells, and the door closes."
+    },
+    {
+      "id": "s7",
+      "start": 1205,
+      "duration": 173,
+      "voiceStart": 9,
+      "voiceFrames": 116,
+      "text": "Billions of tiny doors, quietly shaping the air you breathe."
+    }
+  ]
+}

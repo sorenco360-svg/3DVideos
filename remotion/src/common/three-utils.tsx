@@ -23,14 +23,14 @@ export const CameraRig: React.FC<{cam: Cam}> = ({cam}) => {
 };
 
 /** Project a 3D point to screen pixels with the same camera, for HTML labels. */
-export const project = (cam: Cam, p: THREE.Vector3 | [number, number, number]) => {
-  const c = new THREE.PerspectiveCamera(cam.fov, W / H, 0.1, 500);
+export const project = (cam: Cam, p: THREE.Vector3 | [number, number, number], w = W, h = H) => {
+  const c = new THREE.PerspectiveCamera(cam.fov, w / h, 0.1, 500);
   c.position.set(...cam.pos);
   c.up.set(0, 0, 1);
   c.lookAt(...cam.target);
   c.updateMatrixWorld();
   const v = (Array.isArray(p) ? new THREE.Vector3(...p) : p.clone()).project(c);
-  return {x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H};
+  return {x: ((v.x + 1) / 2) * w, y: ((1 - v.y) / 2) * h};
 };
 
 export const lerp3 = (a: number[], b: number[], t: number) =>

@@ -1,5 +1,12 @@
 # 3DVideos
 
+## Video format (default for all videos)
+- **Vertical 1080x1920 (9:16)**, YouTube Shorts / Reels style, **under 60 seconds**.
+- **Hook within the first 3 seconds**: narration starts at ~0.1 s (`--lead s1=0.1`) and the first frame already shows a striking visual plus a short headline.
+- **No subtitles/captions.** Short labels, step panels and headlines are fine.
+- Keep text in the Shorts safe area: below ~230 px from the top, above ~1450 px, and away from the right-hand button column (x > ~900).
+- Reference implementation: `remotion/src/episodes/stomata-short/` (composition `Ep01-Stomata-Short`). `episodes/01-stomata/` is the older 16:9 pilot.
+
 ## Voiceovers
 - Default voice for all video projects: **en-Davis_man** (VibeVoice Realtime-0.5B). Use another voice only when asked.
 - Generate with `scripts/voiceover.sh <script.txt> [output_dir] [voice]`. Output is `<output_dir>/<script name>_generated.wav`.
@@ -11,8 +18,9 @@
 - `episodes/NN-topic/`: script (`script.md`, fact notes), narration (`narration/sN.txt` → `sN.wav`), `build_timeline.py`, `mix.py`, final video in `build/`.
 - Steps for an episode:
   1. Write `script.md` and `narration/sN.txt`; generate voice with `scripts/voiceover.sh` (Davis).
-  2. `python3 episodes/NN-topic/build_timeline.py` → trims audio, writes `timeline.json` for Remotion.
+  2. `python3 scripts/episode_timeline.py episodes/NN-topic remotion/src/episodes/<name>/timeline.json --lead s1=0.1` → trims audio, writes the timeline Remotion reads.
   3. `cd remotion && npx remotion render src/index.ts <CompositionId> ../episodes/NN-topic/build/video_silent.mp4 --concurrency=4`
-  4. `python3 episodes/NN-topic/mix.py` → narration + synthesised music + whooshes, ducking, -14 LUFS, final MP4.
+  4. `python3 scripts/episode_mix.py episodes/NN-topic remotion/src/episodes/<name>/timeline.json episodes/NN-topic/build/<final>.mp4 --whoosh s2,s3` → narration + synthesised music + whooshes, ducking, -14 LUFS.
+- Scene code is shared: `remotion/src/episodes/stomata/Scenes.tsx` (3D scenes) and `block.ts` (camera/state for the stoma close-up) work at any frame size.
 - No GPU in cloud sessions: `remotion.config.ts` uses software WebGL (`swangle`) and the pre-installed Chromium headless shell. Fonts are bundled in `remotion/public/fonts` (the headless browser can't reach Google Fonts).
 - Preview while editing: `cd remotion && npx remotion still src/index.ts <CompositionId> out.jpg --frame=N --scale=0.5`.

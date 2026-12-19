@@ -3,17 +3,14 @@ import {AbsoluteFill, Sequence, interpolate, useCurrentFrame} from 'remotion';
 import timeline from './timeline.json';
 import {Badge, Callout, Captions, EdgeFade, FilmLook, Legend, StepList, TitleBlock} from '../../common/Overlays';
 import {Cam, lerp3, project} from '../../common/three-utils';
-import {clamp01, ramp, smooth, theme} from '../../common/theme';
-import {FIELD_SCALE, FIELD_STOMATA, FieldScene, LeafScene, StomaScene, StomaState} from './Scenes';
+import {ramp, smooth, theme} from '../../common/theme';
+import {at, makeStomaBlock, vp} from './block';
+import {FIELD_SCALE, FIELD_STOMATA, FieldScene, LeafScene, StomaScene} from './Scenes';
 import {guardCellPoint} from './geometry';
 
 type Scene = (typeof timeline.scenes)[number];
 const S = Object.fromEntries(timeline.scenes.map((s) => [s.id, s])) as Record<string, Scene>;
 
-/** Fraction of a scene's narration that has been spoken at local frame f. */
-const vp = (sc: Scene, f: number) => clamp01((f - sc.voiceStart) / sc.voiceFrames);
-/** Local frame at which a fraction of the narration is reached. */
-const at = (sc: Scene, frac: number) => Math.round(sc.voiceStart + frac * sc.voiceFrames);
 
 const Background: React.FC<{night?: number}> = ({night = 0}) => (
   <AbsoluteFill
@@ -83,59 +80,9 @@ const Dive: React.FC = () => {
 };
 
 /* ---------------- Scenes 3–6: one continuous close-up ---------------- */
-const B0 = S.s3.start;
-const local = (id: string, g: number) => g - (S[id].start - B0);
-
-const stomaCam = (g: number): Cam => {
-  // keyframes in block-frame time
-  const t3 = S.s3.duration;
-  const t4 = t3 + S.s4.duration;
-  const t5 = t4 + S.s5.duration;
-  const t6 = t5 + S.s6.duration;
-  const keys: [number, number[], number[]][] = [
-    [0, [0, -9.8, 8.2], [0, 0, -0.2]],
-    [t3, [0, -7.4, 6.2], [0, 0, -0.2]],
-    [t4 - 20, [1.6, -7.3, 5.9], [0, 0, -0.1]],
-    [t4 + 70, [3.4, -8.2, 3.6], [0, 0, 0.6]],
-    [t5, [3.0, -8.4, 4.2], [0, 0, 0.5]],
-    [t5 + 60, [-0.4, -7.6, 6.2], [0, 0, -0.2]],
-    [t6, [-0.8, -6.9, 5.8], [0, 0, -0.2]],
-  ];
-  let i = 0;
-  while (i < keys.length - 2 && g > keys[i + 1][0]) i++;
-  const [ta, pa, la] = keys[i];
-  const [tb, pb, lb] = keys[i + 1];
-  const k = smooth((g - ta) / (tb - ta));
-  return {pos: lerp3(pa, pb, k), target: lerp3(la, lb, k), fov: 38};
-};
-
-const stomaState = (g: number): StomaState => {
-  const f3 = local('s3', g);
-  const f4 = local('s4', g);
-  const f5 = local('s5', g);
-  const f6 = local('s6', g);
-  const p4 = vp(S.s4, f4);
-  const p5 = vp(S.s5, f5);
-  const p6 = vp(S.s6, f6);
-  const in4 = f4 >= 0;
-  const in5 = f5 >= 0;
-  const in6 = f6 >= 0;
-  const breathe = f3 < S.s3.duration ? 0.04 * Math.sin(f3 / 14) : 0;
-  let open = 0.14 + breathe;
-  if (in4) open = 0.14 + 0.86 * ramp(p4, 0.62, 0.97);
-  if (in6) open = 1 - ramp(p6, 0.62, 0.95);
-  const swell = in6 ? 1 - ramp(p6, 0.55, 0.92) : in4 ? ramp(p4, 0.55, 0.95) : 0;
-  const light = in6 ? 1 - 0.85 * ramp(p6, 0, 0.18) : in4 ? 0.55 + 0.45 * ramp(p4, 0, 0.15) : 0.55;
-  const potassium = in4 ? ramp(p4, 0.15, 0.45) : 0;
-  const potassiumVis = in5 ? 1 - ramp(f5, 0, 20) : in4 ? ramp(p4, 0.12, 0.2) : 0;
-  const waterIn = in4 ? ramp(p4, 0.42, 0.68) : 0;
-  const waterVis = in6 ? 1 - ramp(p6, 0.44, 0.47) : in4 ? ramp(p4, 0.4, 0.46) : 0;
-  const waterOut = in6 ? ramp(p6, 0.45, 0.8) : 0;
-  const gas = in6 ? 1 - ramp(f6, 0, 20) : in5 ? ramp(f5, 0, 20) : 0;
-  const aba = in6 ? ramp(p6, 0.22, 0.5) : 0;
-  const abaVis = in6 ? ramp(p6, 0.2, 0.26) * (1 - ramp(p6, 0.85, 1)) : 0;
-  return {open, swell, light, potassium, potassiumVis, waterIn, waterVis, waterOut, gas, aba, abaVis, frame: g};
-};
+const block = makeStomaBlock(S.s3, S.s4, S.s5, S.s6);
+const B0 = block.B0;
+const local = (id: string, g: number) => block.local(S[id], g);
 
 const SunRays: React.FC<{o: number}> = ({o}) => (
   <AbsoluteFill
@@ -154,13 +101,13 @@ const NightTint: React.FC<{o: number}> = ({o}) => (
 
 const StomaBlock: React.FC = () => {
   const g = useCurrentFrame();
-  const cam = stomaCam(g);
-  const s = stomaState(g);
+  const cam = block.cam(g);
+  const s = block.state(g);
   const f3 = local('s3', g);
   const f4 = local('s4', g);
   const f5 = local('s5', g);
   const f6 = local('s6', g);
-  const night = in6Night(f6);
+  const night = block.night(g);
   // anchor labels on the 3D model
   const gcR = project(cam, guardCellPoint(1, s.open, s.swell, 0.62, 1, 0.6));
   const gcL = project(cam, guardCellPoint(-1, s.open, s.swell, 0.38, 1, 0.6));
@@ -227,7 +174,6 @@ const StomaBlock: React.FC = () => {
     </AbsoluteFill>
   );
 };
-const in6Night = (f6: number) => (f6 >= 0 ? ramp(vp(S.s6, f6), 0, 0.18) : 0);
 
 /* ---------------- Scene 7: pull back + end card ---------------- */
 const Outro: React.FC = () => {
@@ -251,7 +197,7 @@ const Outro: React.FC = () => {
 };
 
 export const StomataEpisode: React.FC = () => {
-  const blockLen = S.s6.start + S.s6.duration - S.s3.start;
+  const blockLen = block.length;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <Sequence from={S.s1.start} durationInFrames={S.s1.duration}>

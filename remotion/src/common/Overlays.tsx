@@ -116,6 +116,7 @@ export const Callout: React.FC<{
   color?: string;
 }> = ({text, sub, x, y, lx, ly, start, color = theme.accent}) => {
   const frame = useCurrentFrame();
+  const {width, height} = useVideoConfig();
   const o = fadeIn(frame, start, 14);
   const draw = fadeIn(frame, start, 18);
   const ex = x + (lx - x) * draw;
@@ -123,7 +124,7 @@ export const Callout: React.FC<{
   const right = lx >= x;
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <svg width={1920} height={1080} style={{position: 'absolute'}}>
+      <svg width={width} height={height} style={{position: 'absolute'}}>
         <circle cx={x} cy={y} r={9 * o} fill="none" stroke={color} strokeWidth={3} opacity={o} />
         <circle cx={x} cy={y} r={3.5} fill={color} opacity={o} />
         <line x1={x} y1={y} x2={ex} y2={ey} stroke={color} strokeWidth={2.5} opacity={o} />
@@ -132,7 +133,7 @@ export const Callout: React.FC<{
         style={{
           position: 'absolute',
           left: right ? lx + 12 : undefined,
-          right: right ? undefined : 1920 - lx + 12,
+          right: right ? undefined : width - lx + 12,
           top: ly - 30,
           opacity: interpolate(frame, [start + 8, start + 20], [0, 1], {
             extrapolateLeft: 'clamp',
@@ -151,10 +152,11 @@ export const Callout: React.FC<{
 };
 
 /** Numbered process steps that appear one after another (top-left panel). */
-export const StepList: React.FC<{title: string; steps: {text: string; at: number; color?: string}[]; start?: number}> = ({
+export const StepList: React.FC<{title: string; steps: {text: string; at: number; color?: string}[]; start?: number; style?: React.CSSProperties}> = ({
   title,
   steps,
   start = 0,
+  style,
 }) => {
   const frame = useCurrentFrame();
   const o = fadeIn(frame, start, 14);
@@ -173,6 +175,7 @@ export const StepList: React.FC<{title: string; steps: {text: string; at: number
         color: theme.text,
         opacity: o,
         backdropFilter: 'blur(6px)',
+        ...style,
       }}
     >
       <div style={{fontSize: 26, fontWeight: 800, letterSpacing: 3, color: theme.accent, marginBottom: 14}}>
@@ -219,9 +222,10 @@ export const StepList: React.FC<{title: string; steps: {text: string; at: number
 };
 
 /** Colour legend (bottom-right panel). */
-export const Legend: React.FC<{items: {label: string; colors: string[]; dir?: string}[]; start: number}> = ({
+export const Legend: React.FC<{items: {label: string; colors: string[]; dir?: string}[]; start: number; style?: React.CSSProperties}> = ({
   items,
   start,
+  style,
 }) => {
   const frame = useCurrentFrame();
   return (
@@ -237,6 +241,7 @@ export const Legend: React.FC<{items: {label: string; colors: string[]; dir?: st
         fontFamily,
         color: theme.text,
         opacity: fadeIn(frame, start, 14),
+        ...style,
       }}
     >
       {items.map((it, i) => (

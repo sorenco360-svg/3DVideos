@@ -1,8 +1,8 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {ThreeCanvas} from '@remotion/three';
-import {useCurrentFrame} from 'remotion';
-import {CameraRig, Cam, DustMotes, W, H} from '../../common/three-utils';
+import {useCurrentFrame, useVideoConfig} from 'remotion';
+import {CameraRig, Cam, DustMotes} from '../../common/three-utils';
 import {mulberry32, ramp, smooth, theme} from '../../common/theme';
 import {epidermisTexture, guardCellGeometry, guardCellPoint, leafGridGeometry, stomaGeometry, veinGeometries} from './geometry';
 
@@ -30,6 +30,7 @@ const Leaf: React.FC<{position?: [number, number, number]; rotation?: [number, n
 };
 
 export const LeafScene: React.FC<{cam: Cam; sway: number; extraLeaves?: number}> = ({cam, sway, extraLeaves = 0}) => {
+  const {width, height} = useVideoConfig();
   const frame = useCurrentFrame();
   const extras = useMemo(() => {
     const r = mulberry32(11);
@@ -40,7 +41,7 @@ export const LeafScene: React.FC<{cam: Cam; sway: number; extraLeaves?: number}>
     }));
   }, [extraLeaves]);
   return (
-    <ThreeCanvas width={W} height={H} gl={{antialias: true}}>
+    <ThreeCanvas width={width} height={height} gl={{antialias: true}}>
       <CameraRig cam={cam} />
       <ambientLight intensity={0.35} />
       <hemisphereLight args={['#cfffe0', '#02121a', 0.6]} />
@@ -73,12 +74,13 @@ export const FIELD_STOMATA = (() => {
 export const FIELD_SCALE = 0.7;
 
 export const FieldScene: React.FC<{cam: Cam}> = ({cam}) => {
+  const {width, height} = useVideoConfig();
   const frame = useCurrentFrame();
   const tex = useMemo(() => epidermisTexture(), []);
   const stoma = useMemo(() => stomaGeometry(0.45), []);
   const pore = useMemo(() => new THREE.CircleGeometry(1, 32), []);
   return (
-    <ThreeCanvas width={W} height={H} gl={{antialias: true}}>
+    <ThreeCanvas width={width} height={height} gl={{antialias: true}}>
       <CameraRig cam={cam} />
       <fog attach="fog" args={['#03141c', 14, 46]} />
       <ambientLight intensity={0.45} />
@@ -206,6 +208,7 @@ const PARTICLES = (() => {
 type P = {side: 1 | -1; t: number; from: number[]; delay: number; seed: number};
 
 export const StomaScene: React.FC<{cam: Cam; s: StomaState}> = ({cam, s}) => {
+  const {width, height} = useVideoConfig();
   const right = useMemo(() => guardCellGeometry(1, s.open, s.swell), [s.open, s.swell]);
   const left = useMemo(() => guardCellGeometry(-1, s.open, s.swell), [s.open, s.swell]);
   const night = 1 - s.light;
@@ -263,7 +266,7 @@ export const StomaScene: React.FC<{cam: Cam; s: StomaState}> = ({cam, s}) => {
   });
 
   return (
-    <ThreeCanvas width={W} height={H} gl={{antialias: true}}>
+    <ThreeCanvas width={width} height={height} gl={{antialias: true}}>
       <CameraRig cam={cam} />
       <fog attach="fog" args={[new THREE.Color('#03141c').lerp(new THREE.Color('#050a1f'), night), 12, 30]} />
       <ambientLight intensity={0.25 + 0.2 * s.light} color={sunColor} />
