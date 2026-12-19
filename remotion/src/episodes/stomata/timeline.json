@@ -1,0 +1,62 @@
+{
+  "fps": 30,
+  "totalFrames": 2047,
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "duration": 319,
+      "voiceStart": 90,
+      "voiceFrames": 202,
+      "text": "Every leaf you see is breathing. Not through lungs, but through thousands of tiny mouths, far too small for your eyes to see."
+    },
+    {
+      "id": "s2",
+      "start": 319,
+      "duration": 255,
+      "voiceStart": 15,
+      "voiceFrames": 213,
+      "text": "Turn a leaf over and zoom in, and its surface is dotted with pores called stomata. A single square millimetre can hold hundreds of them."
+    },
+    {
+      "id": "s3",
+      "start": 574,
+      "duration": 246,
+      "voiceStart": 15,
+      "voiceFrames": 204,
+      "text": "Each stoma is framed by two bean-shaped guard cells. They decide when the door opens, and when it shuts."
+    },
+    {
+      "id": "s4",
+      "start": 820,
+      "duration": 316,
+      "voiceStart": 15,
+      "voiceFrames": 274,
+      "text": "When light arrives, the guard cells pump in potassium ions. Water follows by osmosis, the cells swell and bow apart, and the pore opens."
+    },
+    {
+      "id": "s5",
+      "start": 1136,
+      "duration": 299,
+      "voiceStart": 15,
+      "voiceFrames": 257,
+      "text": "Carbon dioxide drifts in to feed photosynthesis, while oxygen and water vapour drift out. Most of the water a plant loses escapes this way."
+    },
+    {
+      "id": "s6",
+      "start": 1435,
+      "duration": 307,
+      "voiceStart": 15,
+      "voiceFrames": 265,
+      "text": "At night, or when water runs short, a hormone called abscisic acid tells the guard cells to let water go. They go limp, and the pore closes."
+    },
+    {
+      "id": "s7",
+      "start": 1742,
+      "duration": 305,
+      "voiceStart": 15,
+      "voiceFrames": 170,
+      "text": "Countless tiny doors, opening and closing every day, quietly helping to shape the air we breathe."
+    }
+  ]
+}

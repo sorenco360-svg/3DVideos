@@ -1,0 +1,5 @@
+node_modules/
+remotion/out/
+# render intermediates (the final episode MP4 is kept)
+episodes/*/build/*
+!episodes/*/build/ep*.mp4
