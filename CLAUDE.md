@@ -4,7 +4,8 @@
 - **Vertical 1080x1920 (9:16)**, YouTube Shorts / Reels style, **under 60 seconds**.
 - **Hook within the first 3 seconds**: narration starts at ~0.1 s (`--lead s1=0.1`) and the first frame already shows a striking visual plus a short headline.
 - **No subtitles/captions.** Short labels, step panels and headlines are fine.
-- **Natural first, then 3D**: open on real footage/photos (the creator's own photos first, otherwise CC BY / CC0 / public-domain stock), show the real microscope view, then cross-fade into the 3D model to explain. Tag shots `REAL · …` / `3D MODEL` (`remotion/src/common/RealPhoto.tsx`).
+- **Natural first, then 3D**: open on real footage/photos (the creator's own photos first, otherwise CC BY / CC0 / public-domain stock), show the real microscope view, then cross-fade into the 3D model to explain (`remotion/src/common/RealPhoto.tsx`).
+- **No source tags**: don't label shots as real or 3D (no `REAL · …` / `3D MODEL` / `REAL · PHOTOS` badges, no `SourceTag`). Content labels such as "Guard cell" or "Melanin" are fine.
 - Stock: prefer Wikimedia Commons (no key needed). Download standard thumbnail sizes from `upload.wikimedia.org/.../thumb/...` (originals get HTTP 429). Avoid CC BY-SA. Record credits in `episodes/NN-topic/CREDITS.md` for the video description.
 - Keep text in the Shorts safe area: below ~230 px from the top, above ~1450 px, and away from the right-hand button column (x > ~900).
 - Reference implementation: `remotion/src/episodes/stomata-short/` (composition `Ep01-Stomata-Short`). `episodes/01-stomata/` is the older 16:9 pilot.
