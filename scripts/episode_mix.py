@@ -14,7 +14,7 @@ SFX    : --sfx is a JSON list of cues, each placed at a scene start plus an offs
            [{"type": "riser", "scene": "s3", "offset": -1.2, "gain": 0.5}, ...]
          or with an absolute time: {"type": "impact", "at": 12.4}.
          Synthesised types (original, royalty-free): whoosh, riser, impact, boom,
-         shimmer, pop, sweep_down. A cue may instead give "file": "path.wav".
+         shimmer, pop, sweep_down, heartbeat, flatline. A cue may instead give "file": "path.wav".
          --whoosh s2,s3 is shorthand for whoosh cues at those scene starts.
 """
 import argparse
@@ -93,6 +93,9 @@ RECIPES = {
     "shimmer": (2.2, [f"aevalsrc='0.12*(sin(2*PI*1760*t)+sin(2*PI*2217*t)+sin(2*PI*2637*t))*(0.5+0.5*sin(2*PI*7*t))':s={SR}:d=2.2"],
                 "[0:a]afade=t=in:d=0.4,afade=t=out:st=1.2:d=1.0,aecho=0.8:0.7:140|310:0.4|0.25[x]"),
     "pop": (0.35, [f"aevalsrc='0.5*exp(-28*t)*sin(2*PI*(880-500*t)*t)':s={SR}:d=0.35"], "[0:a]highpass=f=200[x]"),
+    "heartbeat": (1.0, [f"aevalsrc='0.9*exp(-14*t)*sin(2*PI*55*t)+0.7*exp(-14*max(t-0.28,0))*sin(2*PI*48*max(t-0.28,0))*gte(t,0.28)':s={SR}:d=1"],
+                  "[0:a]lowpass=f=220,volume=1.4[x]"),
+    "flatline": (1.6, [f"aevalsrc='0.18*sin(2*PI*1000*t)':s={SR}:d=1.6"], "[0:a]afade=t=in:d=0.02,afade=t=out:st=1.1:d=0.5[x]"),
     "sweep_down": (1.6, [f"anoisesrc=color=pink:amplitude=0.6:d=1.6:r={SR}"],
                    "[0:a]lowpass=f=3000,afade=t=in:d=0.2,afade=t=out:st=0.3:d=1.3,volume=0.45[x]"),
 }

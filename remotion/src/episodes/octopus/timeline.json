@@ -1,0 +1,62 @@
+{
+  "fps": 30,
+  "totalFrames": 1382,
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "duration": 101,
+      "voiceStart": 3,
+      "voiceFrames": 83,
+      "text": "This animal has three hearts. And its blood is blue."
+    },
+    {
+      "id": "s2",
+      "start": 101,
+      "duration": 204,
+      "voiceStart": 9,
+      "voiceFrames": 180,
+      "text": "An octopus breathes through gills, and pushing blood through them is hard work. So it gets help."
+    },
+    {
+      "id": "s3",
+      "start": 305,
+      "duration": 193,
+      "voiceStart": 9,
+      "voiceFrames": 169,
+      "text": "Two small hearts sit next to the gills. Each one pumps blood through a gill, where it picks up oxygen."
+    },
+    {
+      "id": "s4",
+      "start": 498,
+      "duration": 172,
+      "voiceStart": 9,
+      "voiceFrames": 148,
+      "text": "Then the third, main heart sends that fresh blood all around the body."
+    },
+    {
+      "id": "s5",
+      "start": 670,
+      "duration": 303,
+      "voiceStart": 9,
+      "voiceFrames": 279,
+      "text": "We use iron in our blood, and it looks red. The octopus uses copper, in a protein called hemocyanin. When it carries oxygen, it turns blue."
+    },
+    {
+      "id": "s6",
+      "start": 973,
+      "duration": 248,
+      "voiceStart": 9,
+      "voiceFrames": 224,
+      "text": "And here's the strangest part. When an octopus swims, its main heart stops beating. That's why octopuses would rather crawl."
+    },
+    {
+      "id": "s7",
+      "start": 1221,
+      "duration": 161,
+      "voiceStart": 9,
+      "voiceFrames": 98,
+      "text": "Three hearts, blue blood, and a very good reason not to rush."
+    }
+  ]
+}

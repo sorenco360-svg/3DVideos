@@ -30,3 +30,8 @@
 - Scene code is shared: `remotion/src/episodes/stomata/Scenes.tsx` (3D scenes) and `block.ts` (camera/state for the stoma close-up) work at any frame size.
 - No GPU in cloud sessions: `remotion.config.ts` uses software WebGL (`swangle`) and the pre-installed Chromium headless shell. Fonts are bundled in `remotion/public/fonts` (the headless browser can't reach Google Fonts).
 - Preview while editing: `cd remotion && npx remotion still src/index.ts <CompositionId> out.jpg --frame=N --scale=0.5`.
+
+## Notes learned
+- Wikimedia Commons throttles hard (HTTP 429). Use one request at a time with long back-off; fetch thumbnails for photos (`/thumb/.../1920px-...`) and transcodes for video/audio (`/transcoded/.../<file>.1080p.vp9.webm`, `<file>.mp3`); originals are refused.
+- three.js materials that fade during a render must be created with `transparent` already on (toggling it mid-render doesn't take effect in a continuous render, though single stills look fine).
+- Check full renders, not just stills: sample frames from the final MP4 with ffmpeg.
