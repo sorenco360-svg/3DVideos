@@ -2,9 +2,10 @@ import React from 'react';
 import {AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import timeline from './timeline.json';
 import {Badge, Callout, EdgeFade, FilmLook, Legend, StepList} from '../../common/Overlays';
-import {Cam, lerp3, project} from '../../common/three-utils';
+import {project} from '../../common/three-utils';
 import {fontFamily, ramp, smooth, theme} from '../../common/theme';
-import {FIELD_SCALE, FieldScene, LeafScene, StomaScene, StomaState} from '../stomata/Scenes';
+import {StomaScene} from '../stomata/Scenes';
+import {RealPhoto, SourceTag, photoToScreen} from '../../common/RealPhoto';
 import {guardCellPoint} from '../stomata/geometry';
 import {TScene, at, makeStomaBlock, vp} from '../stomata/block';
 
@@ -56,75 +57,68 @@ const Headline: React.FC<{lines: [string, string]; end: number}> = ({lines, end}
   );
 };
 
-/* ---------------- s1: HOOK — leaf, fast zoom, pore snaps open ---------------- */
-const ZOOM_END = 34; // frames of leaf zoom before the cut to the pore
+/* ---------------- Real photos (natural first, then 3D) ---------------- */
+// leaf_user.jpg: the creator's own photo. Micrographs: Wikimedia Commons (see CREDITS.md).
+const LEAF = {src: 'stomata/leaf_user.jpg', iw: 1498, ih: 2000};
+const EPI = {src: 'stomata/micro_epidermis.jpg', iw: 1920, ih: 1539, stomata: [[1140, 830], [430, 1100]] as [number, number][]};
+const SEM = {src: 'stomata/micro_sem_tomato.jpg', iw: 960, ih: 943, stoma: [615, 460] as [number, number]};
+
+/* ---------------- s1: HOOK — real leaf, push-in ---------------- */
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
   const sc = S.s1;
-  const k = smooth(f / ZOOM_END);
-  const leafCam: Cam = {pos: [Math.sin(-0.3) * (7 - 5.6 * k), -Math.cos(-0.3) * (7 - 5.6 * k), 1.0 + 0.3 * k], target: [0, 0, 0.6], fov: 58};
-  const g = f - ZOOM_END; // close-up time
-  const s: StomaState = {
-    open: 0.12 + 0.88 * ramp(g, 4, 26),
-    swell: ramp(g, 4, 26),
-    light: 1,
-    potassium: 0,
-    potassiumVis: 0,
-    waterIn: 0,
-    waterVis: 0,
-    waterOut: 0,
-    gas: ramp(g, 10, 22),
-    aba: 0,
-    abaVis: 0,
-    frame: f + 40,
-  };
-  const push = smooth(g / (sc.duration - ZOOM_END));
-  const cam: Cam = {pos: lerp3([0, -6.2, 7.4], [0.8, -5.0, 5.6], push), target: [0, 0, 0], fov: 64};
-  const flash = interpolate(f, [ZOOM_END - 6, ZOOM_END, ZOOM_END + 8], [0, 0.85, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const zoom = 1 + 0.18 * smooth(f / sc.duration) + 0.9 * Math.pow(ramp(f, sc.duration - 22, sc.duration), 2);
+  const flash = interpolate(f, [sc.duration - 8, sc.duration], [0, 0.9], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill>
-      <Background />
-      {f < ZOOM_END ? (
-        <AbsoluteFill style={{transform: `scale(${1 + 0.25 * k * k})`}}>
-          <LeafScene cam={leafCam} sway={f / 20} />
-        </AbsoluteFill>
-      ) : (
-        <StomaScene cam={cam} s={s} />
-      )}
-      <AbsoluteFill style={{background: '#d9ffe9', opacity: flash}} />
+      <RealPhoto src={LEAF.src} view={{iw: LEAF.iw, ih: LEAF.ih, focus: [790, 1150], zoom}} />
+      {/* darken the top so the headline reads over the photo */}
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 40%)'}} />
       <Headline lines={['THIS LEAF HAS', 'TINY MOUTHS']} end={sc.duration - 4} />
-      <EdgeFade inFrames={0} outFrames={8} />
+      <AbsoluteFill style={{background: '#eafff2', opacity: flash}} />
     </AbsoluteFill>
   );
 };
 
-/* ---------------- s2: dive onto the surface ---------------- */
+/* ---------------- s2: real microscope view of the leaf surface ---------------- */
 const Dive: React.FC = () => {
   const f = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const sc = S.s2;
-  const k = smooth(Math.pow(f / sc.duration, 1.8));
-  const cam: Cam = {pos: lerp3([0.5, -6, 26], [0, -6.4, 6.0], k), target: lerp3([0, 0, 0], [0, 0, -0.2], k), fov: 62};
-  const zoom = interpolate(f, [0, 14], [1.3, 1], {extrapolateRight: 'clamp'});
-  const centre = project(cam, [0, 0, 0.3 * FIELD_SCALE], width, height);
+  // slow push-in on the clearest real stoma
+  const view = {iw: EPI.iw, ih: EPI.ih, focus: EPI.stomata[0], zoom: 1.1 + 0.18 * smooth(f / sc.duration)};
+  const zoomIn = interpolate(f, [0, 16], [1.35, 1], {extrapolateRight: 'clamp'});
+  const flash = interpolate(f, [0, 12], [0.9, 0], {extrapolateRight: 'clamp'});
+  const pts = EPI.stomata.map((p) => photoToScreen(view, p, width, height));
+  const markAt = at(sc, 0.3);
+  const show = f < at(sc, 0.88);
   return (
     <AbsoluteFill>
-      <Background />
-      <AbsoluteFill style={{transform: `scale(${zoom})`}}>
-        <FieldScene cam={cam} />
+      <AbsoluteFill style={{transform: `scale(${zoomIn})`}}>
+        <RealPhoto src={EPI.src} view={view} filter="brightness(0.78) contrast(1.15) saturate(1.1)" />
       </AbsoluteFill>
-      {f < at(sc, 0.85) ? (
-        <Callout text="Stomata" sub="tiny pores" x={centre.x} y={centre.y} lx={centre.x - 140} ly={centre.y - 330} start={at(sc, 0.25)} />
+      {show ? (
+        <>
+          {pts.map((p, i) => (
+            <svg key={i} width={width} height={height} style={{position: 'absolute', opacity: ramp(f, markAt + i * 6, markAt + 14 + i * 6)}}>
+              <circle cx={p.x} cy={p.y} r={95 * p.scale} fill="none" stroke={theme.accentWarm} strokeWidth={6} strokeDasharray="14 10" style={{filter: 'drop-shadow(0 0 6px rgba(0,0,0,0.8))'}} />
+            </svg>
+          ))}
+          <Callout text="Stoma" sub="a real pore" x={pts[0].x - 70 * pts[0].scale} y={pts[0].y - 70 * pts[0].scale} lx={pts[0].x - 280} ly={pts[0].y - 360} start={markAt + 4} color={theme.accentWarm} />
+        </>
       ) : null}
-      <Badge text="stoma = Greek for “mouth”" start={at(sc, 0.4)} x={480} y={SAFE_TOP + 10} />
+      <Badge text="stoma = Greek for “mouth”" start={at(sc, 0.42)} x={480} y={SAFE_TOP + 10} />
       <Badge text="Hundreds per mm²" start={at(sc, 0.72)} x={480} y={SAFE_TOP + 110} color={theme.accentWarm} />
-      <EdgeFade inFrames={8} outFrames={10} />
+      <SourceTag text="REAL · MICROSCOPE" opacity={ramp(f, 10, 22)} />
+      <AbsoluteFill style={{background: '#eafff2', opacity: flash}} />
+      <EdgeFade inFrames={0} outFrames={10} />
     </AbsoluteFill>
   );
 };
 
 /* ---------------- s3–s6: one continuous close-up ---------------- */
 const block = makeStomaBlock(S.s3, S.s4, S.s5, S.s6, true);
+const SEM_OUT = 80; // frame (within the block) where the real photo starts fading into 3D
 
 const SunRays: React.FC<{o: number}> = ({o}) => (
   <AbsoluteFill
@@ -157,10 +151,22 @@ const StomaBlock: React.FC = () => {
       <AbsoluteFill style={{opacity: 0.4 * night, mixBlendMode: 'multiply', background: 'linear-gradient(180deg, #1b2a6b 0%, #0a1240 100%)'}} />
 
       <Sequence from={0} durationInFrames={S.s3.duration}>
-        <Callout text="Guard cell" x={gcR.x} y={gcR.y} lx={gcR.x + 40} ly={gcR.y + 380} start={at(S.s3, 0.15)} />
-        <Callout text="Guard cell" x={gcL.x} y={gcL.y} lx={gcL.x - 40} ly={gcL.y + 380} start={at(S.s3, 0.22)} />
-        <Callout text="Pore" x={poreP.x} y={poreP.y} lx={poreP.x + 40} ly={poreP.y - 430} start={at(S.s3, 0.55)} color={theme.accentWarm} />
+        <Callout text="Guard cell" x={gcR.x} y={gcR.y} lx={gcR.x + 40} ly={gcR.y + 380} start={SEM_OUT + 6} />
+        <Callout text="Guard cell" x={gcL.x} y={gcL.y} lx={gcL.x - 40} ly={gcL.y + 380} start={SEM_OUT + 12} />
+        <Callout text="Pore" x={poreP.x} y={poreP.y} lx={poreP.x + 40} ly={poreP.y - 430} start={SEM_OUT + 24} color={theme.accentWarm} />
       </Sequence>
+      {/* real electron-microscope stoma, then cross-fade to the 3D model */}
+      {g < SEM_OUT + 20 ? (
+        <AbsoluteFill style={{opacity: 1 - ramp(g, SEM_OUT, SEM_OUT + 20)}}>
+          <RealPhoto src={SEM.src} view={{iw: SEM.iw, ih: SEM.ih, focus: SEM.stoma, zoom: 1.0 + 0.15 * smooth(g / (SEM_OUT + 20))}} />
+          {(() => {
+            const sp = photoToScreen({iw: SEM.iw, ih: SEM.ih, focus: SEM.stoma, zoom: 1.0 + 0.15 * smooth(g / (SEM_OUT + 20))}, [480, 470], width, height);
+            return <Callout text="Guard cells" x={sp.x} y={sp.y} lx={sp.x + 60} ly={sp.y - 420} start={18} />;
+          })()}
+        </AbsoluteFill>
+      ) : null}
+      <SourceTag text="REAL · ELECTRON MICROSCOPE" opacity={1 - ramp(g, SEM_OUT, SEM_OUT + 10)} />
+      <SourceTag text="3D MODEL" color={theme.accentWarm} opacity={ramp(g, SEM_OUT + 10, SEM_OUT + 22) * (1 - ramp(g, block.length - 14, block.length))} />
 
       <Sequence from={S.s4.start - block.B0} durationInFrames={S.s4.duration}>
         <StepList
@@ -210,21 +216,17 @@ const StomaBlock: React.FC = () => {
   );
 };
 
-/* ---------------- s7: pull back + end card ---------------- */
+/* ---------------- s7: back to the real leaf + end card ---------------- */
 const Outro: React.FC = () => {
   const f = useCurrentFrame();
   const sc = S.s7;
-  const k = smooth(f / sc.duration);
-  const ang = 0.25 + f * 0.001;
-  const dist = 3.5 + 12 * k;
-  const cam: Cam = {pos: [Math.sin(ang) * dist, -Math.cos(ang) * dist, 1.0 + 2.6 * k], target: [0, 0, 0.4 + 1.3 * k], fov: 60};
+  const zoom = 1.45 - 0.45 * smooth(f / (sc.duration * 0.8));
   const endStart = sc.voiceStart + Math.round(sc.voiceFrames * 0.55);
   const o = ramp(f, endStart, endStart + 15);
   return (
     <AbsoluteFill>
-      <Background />
-      <LeafScene cam={cam} sway={f / 35} extraLeaves={14} />
-      <AbsoluteFill style={{background: 'rgba(1,10,16,0.45)', opacity: o}} />
+      <RealPhoto src={LEAF.src} view={{iw: LEAF.iw, ih: LEAF.ih, focus: [790, 1150], zoom}} />
+      <AbsoluteFill style={{background: 'rgba(1,10,16,0.55)', opacity: o}} />
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', fontFamily, color: theme.text, opacity: o}}>
         <div style={{textAlign: 'center', transform: `translateY(${(1 - o) * 30 - 80}px)`}}>
           <div style={{fontSize: 34, letterSpacing: 8, color: theme.accent, fontWeight: 600, marginBottom: 18}}>MICRO WORLDS · EP 01</div>
@@ -235,7 +237,7 @@ const Outro: React.FC = () => {
           </div>
         </div>
       </AbsoluteFill>
-      <EdgeFade inFrames={10} outFrames={10} />
+      <EdgeFade inFrames={12} outFrames={10} />
     </AbsoluteFill>
   );
 };
